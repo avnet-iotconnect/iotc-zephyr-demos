@@ -484,11 +484,13 @@ int main(void)
 	if (network_up() != 0) {
 		return 0;
 	}
-	ret = iotc_time_sync(CONFIG_IOTCONNECT_SNTP_SERVER,
-			     CONFIG_IOTCONNECT_SNTP_TIMEOUT_MS);
-	if (ret) {
-		LOG_ERR("SNTP sync failed (%d)", ret);
-		return 0;
+	/* NTP replies right after link-up are often lost or rate-limited,
+	 * and TLS needs wall-clock time: retry rather than give up.
+	 */
+	while ((ret = iotc_time_sync(CONFIG_IOTCONNECT_SNTP_SERVER,
+				     CONFIG_IOTCONNECT_SNTP_TIMEOUT_MS)) != 0) {
+		LOG_WRN("SNTP sync failed (%d); retrying in 10 s", ret);
+		k_sleep(K_SECONDS(10));
 	}
 
 	IotConnectClientConfig config;
@@ -514,10 +516,9 @@ int main(void)
 	config.cmd_cb = on_command;
 	config.verbose = true;
 
-	ret = iotconnect_sdk_init(&config);
-	if (ret) {
-		LOG_ERR("iotconnect_sdk_init failed (%d)", ret);
-		return 0;
+	while ((ret = iotconnect_sdk_init(&config)) != 0) {
+		LOG_WRN("iotconnect_sdk_init failed (%d); retrying in 15 s", ret);
+		k_sleep(K_SECONDS(15));
 	}
 
 	while (true) {
