@@ -40,4 +40,4 @@ into Zephyr with no extra glue. **It is hard-float** — `connect.conf` sets
    `-float-abi` **hard**, `-fshort-enums` **on**, `-fshort-wchar` **off** →
    **Generate**, and unzip the package over this folder.
 
-The full walkthrough with screenshots is in [`../QUICKSTART.md`](../QUICKSTART.md).
+The full walkthrough with screenshots is in [`../TRAINING.md`](../TRAINING.md).

@@ -3,7 +3,8 @@
 This document walks through the eiq-pdm-vibration demo: the sequence of
 steps, the behavior observable at each one, and what the device and platform
 are doing underneath. Build, flash, and provisioning mechanics are in the
-[README](README.md) and [QUICKSTART](QUICKSTART.md).
+[README](README.md) and [QUICKSTART](QUICKSTART.md); capturing data and
+training your own model is in [TRAINING](TRAINING.md).
 
 ## Overview
 
@@ -126,7 +127,7 @@ All commands are acknowledged; unknown commands ack as failed with
 
 A ready-made dashboard export accompanies the demo
 ([dashboard/mcxn947-vibro-pdm_dashboard_export.json](dashboard/mcxn947-vibro-pdm_dashboard_export.json);
-import steps in [QUICKSTART.md §7](QUICKSTART.md)). It surfaces the whole
+import steps in [QUICKSTART.md §11](QUICKSTART.md#11-import-the-dashboard)). It surfaces the whole
 loop on one screen: the anomaly-score and RMS gauges react as the motors
 change, the per-axis chart shows the vibration signature the model sees,
 the command buttons drive the motor states, and their ack history doubles

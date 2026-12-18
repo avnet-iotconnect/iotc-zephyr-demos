@@ -2,7 +2,8 @@
 
 The actual dataset + report behind the shipped [`../model/`](../model/), so you
 can reproduce the training (or skip the capture step entirely and go straight
-to eIQ Time Series Studio).
+to eIQ Time Series Studio). The step-by-step walkthrough is in
+[`../TRAINING.md`](../TRAINING.md).
 
 | File | What |
 |---|---|

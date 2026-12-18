@@ -17,9 +17,11 @@ portable-anomaly-detect demos).
 > `vib.*` telemetry below, *"inject a fault"* spins the unbalanced motor. The i.MX 95 asks; this MCXN947 detects.
 
 > **Start here → [QUICKSTART.md](QUICKSTART.md)** — the full walkthrough with
-> screenshots. A **pretrained model ships in [`model/`](model/)** and the
-> dataset + training report in [`training/`](training/), so you can run the
-> whole demo without training anything.
+> screenshots, from a prebuilt image. A **pretrained model ships in
+> [`model/`](model/)** and the dataset + training report in
+> [`training/`](training/), so you can run the whole demo without training
+> anything. To capture data and train your own model, continue with
+> **[TRAINING.md](TRAINING.md)**.
 
 The eIQ workflow is **capture → train → deploy**, so this demo ships in phases:
 
@@ -111,7 +113,7 @@ west flash -d build/eiq_vib_connect
 
 No credentials are compiled in — the device **provisions itself at the serial
 prompt** (`iotcprov provision <duid>` → register the printed cert → `iotc
-config` → reboot; see [QUICKSTART.md §5](QUICKSTART.md)). Once connected it
+config` → reboot; see [QUICKSTART.md §7–10](QUICKSTART.md#7-generate-the-device-identity)). Once connected it
 publishes every ~2 s:
 
 ```json
@@ -154,7 +156,7 @@ With no model present, it falls back to an **RMS-threshold heuristic** (idle 0.0
 > generated library is plain C — its only external symbols are `memcpy`/`memset`
 > — and links straight into the Zephyr app (confirmed on hardware). It is built
 > hard-float, so the connect build enables the FPU. Generate with **GCC** +
-> matching flags (see [QUICKSTART.md §3](QUICKSTART.md)).
+> matching flags (see [TRAINING.md §3](TRAINING.md#3-train-in-eiq-time-series-studio)).
 
 ## Dashboard
 
@@ -167,4 +169,4 @@ motor controls with their ack history, and a machine-state view:
 Import
 [dashboard/mcxn947-vibro-pdm_dashboard_export.json](dashboard/mcxn947-vibro-pdm_dashboard_export.json)
 via **Create Dashboard → Import dashboard** and bind the widgets to your
-device — step-by-step instructions in [QUICKSTART.md §7](QUICKSTART.md).
+device — step-by-step instructions in [QUICKSTART.md §11](QUICKSTART.md#11-import-the-dashboard).
