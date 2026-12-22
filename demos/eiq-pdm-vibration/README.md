@@ -119,7 +119,7 @@ west flash -d build/eiq_vib_connect
 
 No credentials are compiled in — the device **provisions itself at the serial
 prompt** (`iotcprov provision <duid>` → register the printed cert → `iotc
-config` → reboot; see [QUICKSTART.md §7–10](QUICKSTART.md#7-generate-the-device-identity)). Once connected it
+config` → reboot; see [QUICKSTART.md §8–10](QUICKSTART.md#8-generate-the-device-identity)). Once connected it
 publishes about every 3 s (a 1 s window, then the reporting interval):
 
 ```json

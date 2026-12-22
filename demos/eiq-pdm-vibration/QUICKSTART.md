@@ -18,8 +18,8 @@ The guide ends with the device streaming to the dashboard shown here.
 4. [Set Up the Windows PC](#4-set-up-the-windows-pc)
 5. [Set Up the Hardware](#5-set-up-the-hardware)
 6. [Flash the Firmware](#6-flash-the-firmware)
-7. [Generate the Device Identity](#7-generate-the-device-identity)
-8. [Import the Device Template](#8-import-the-device-template)
+7. [Import the Device Template](#7-import-the-device-template)
+8. [Generate the Device Identity](#8-generate-the-device-identity)
 9. [Create the Device](#9-create-the-device)
 10. [Connect the Device](#10-connect-the-device)
 11. [Import the Dashboard](#11-import-the-dashboard)
@@ -78,7 +78,7 @@ The prebuilt image contains the pretrained model and no credentials; the device 
 | [`frdm_mcxn947_eiq-pdm-vibration.hex`](https://github.com/avnet-iotconnect/iotc-zephyr-demos/releases/latest/download/frdm_mcxn947_eiq-pdm-vibration.hex) | Prebuilt firmware image with the pretrained model, from the [latest release](https://github.com/avnet-iotconnect/iotc-zephyr-demos/releases/latest) |
 | [NXP LinkServer](https://www.nxp.com/design/design-center/software/development-software/mcuxpresso-software-and-tools-/linkserver-for-microcontrollers:LINKSERVER) | Flashing the board through its onboard MCU-Link debug probe (a free NXP account is required for the download) |
 | Serial terminal such as [Tera Term](https://teratermproject.github.io/index-en.html) or [PuTTY](https://www.putty.org/) | Provisioning the device and reading its log |
-| [`eiq-pdm-vibration-template.json`](../../templates/eiq-pdm-vibration-template.json) | /IOTCONNECT device template, imported in [Step 8](#8-import-the-device-template) |
+| [`eiq-pdm-vibration-template.json`](../../templates/eiq-pdm-vibration-template.json) | /IOTCONNECT device template, imported in [Step 7](#7-import-the-device-template) |
 | [`mcxn947-vibro-pdm_dashboard_export.json`](dashboard/mcxn947-vibro-pdm_dashboard_export.json) | /IOTCONNECT dashboard, imported in [Step 11](#11-import-the-dashboard) |
 
 Download the firmware image and the two JSON files to your **Downloads** folder before you start. To download a JSON file from GitHub, open its link and click the **Download raw file** button at the top right of the file view.
@@ -225,12 +225,12 @@ No credentials are compiled into the image. The device generates an EC P-256 key
 
 ## 9. Create the Device
 
-In this step you create the device in /IOTCONNECT and register the certificate the board generated in [Step 7](#7-generate-the-device-identity).
+In this step you create the device in /IOTCONNECT and register the certificate the board generated in [Step 8](#8-generate-the-device-identity).
 
 1. In the toolbar at the bottom of the page, select **Devices**.<br><img src="../../boards/media/iotconnect/devices-button.png" alt="Devices entry in the toolbar" width="495"/>
 2. At the top-right of the page, click **Create Device**.<br><img src="../../boards/media/iotconnect/create-device-button.png" alt="Create Device button" width="260"/>
 3. Fill in the fields:
-   * **Unique Id:** the DUID you chose in Step 7, entered exactly as you typed it on the console.
+   * **Unique Id:** the DUID you chose in Step 8, entered exactly as you typed it on the console.
    * **Device Name:** a friendly name. Using the DUID again is fine.
    * **Entity:** select the entity to own the device (new accounts have a single option).
    * **Template:** select **eIQ PdM Vibration** (begin typing to filter the list).
@@ -239,7 +239,7 @@ In this step you create the device in /IOTCONNECT and register the certificate t
 
    <img src="../../boards/media/iotconnect/select-entity.png" alt="Entity selector" width="250"/>
 
-4. Under **Device certificate**, choose **Use my certificate**, then paste the certificate from Step 7 into **Certificate Text**, including the BEGIN and END lines.<br><img src="../../boards/media/iotconnect/use-my-cert.png" alt="Use my certificate option with the Certificate Text box" width="280"/>
+4. Under **Device certificate**, choose **Use my certificate**, then paste the certificate from Step 8 into **Certificate Text**, including the BEGIN and END lines.<br><img src="../../boards/media/iotconnect/use-my-cert.png" alt="Use my certificate option with the Certificate Text box" width="280"/>
 5. Click **Save & View**.<br><img src="../../boards/media/iotconnect/save-and-view.png" alt="Completed Create Device form with the Save and View button" width="600"/>
 
 ---
@@ -260,7 +260,7 @@ The device now needs your account details, which /IOTCONNECT provides as a small
    Paste the contents directly into the serial terminal
    The device stores the settings as soon as it receives the closing brace, and confirms with a line beginning `Stored from iotcDeviceConfig.json:`.
 
-5. Reboot the device to connect:
+4. Reboot the device to connect:
 
    ```
    kernel reboot cold
@@ -282,14 +282,14 @@ Back in /IOTCONNECT, the device's status changes to **Connected**. Open the devi
 
 | Symptom | Likely cause | Check / fix |
 |---|---|---|
-| Provisioning guide is printed again after the reboot | No identity is stored | Repeat [Step 7](#7-generate-the-device-identity), then this step |
+| Provisioning guide is printed again after the reboot | No identity is stored | Repeat [Step 8](#8-generate-the-device-identity), then this step |
 | `invalid JSON` or `no cpid/env/uid fields found` after pasting | The paste was incomplete | Run `iotc config` again and paste the whole file, from the opening `{` to the closing `}` |
 | `ERROR: FXLS8974 accelerometer not ready` at boot | The Click is not detected | Unplug the board, reseat the Click, and check its orientation ([Step 5](#5-set-up-the-hardware)) |
 | Log stops at `Waiting for network connectivity...` | No Ethernet link or no DHCP address | Check the cable and the network port, and confirm that the network hands out addresses by DHCP |
 | `eth_nxp_enet_qos_mac: Can't clear SWR` | The Ethernet reference clock is not reaching the MCU, usually because solder jumpers were moved for a camera or LCD setup | Restore the board's default jumper configuration |
 | `SNTP sync failed` | NTP (UDP 123) is blocked, or the reply was lost | Confirm the port requirements in [Step 2](#2-prerequisites), then retry with `kernel reboot cold` |
 | `iotconnect_sdk_init failed` | /IOTCONNECT discovery could not be reached (TCP 443), or the pasted configuration is not from an AWS-backend account | Confirm the port requirements, then download `iotcDeviceConfig.json` again and repeat this step |
-| `connect failed` messages repeat | MQTT (TCP 8883) is blocked, or the device in /IOTCONNECT was created with a different Unique Id or certificate | Confirm the port requirements. If the network is open, delete the device in /IOTCONNECT and repeat [Step 9](#9-create-the-device) with the DUID and certificate from Step 7 |
+| `connect failed` messages repeat | MQTT (TCP 8883) is blocked, or the device in /IOTCONNECT was created with a different Unique Id or certificate | Confirm the port requirements. If the network is open, delete the device in /IOTCONNECT and repeat [Step 9](#9-create-the-device) with the DUID and certificate from Step 8 |
 
 ---
 
@@ -299,7 +299,7 @@ A ready-made /IOTCONNECT dashboard accompanies this demo: gauges for anomaly sco
 
 ![MCXN947 Vibro PdM dashboard](docs/images/dashboard.png)
 
-The dashboard binds to the template's `vib.*` and `sys.*` attributes and to its commands, so the template must be imported and the device created ([Steps 8](#8-import-the-device-template) and [9](#9-create-the-device)) before you import it.
+The dashboard binds to the template's `vib.*` and `sys.*` attributes and to its commands, so the template must be imported and the device created ([Steps 7](#7-import-the-device-template) and [9](#9-create-the-device)) before you import it.
 
 1. At the top of the /IOTCONNECT page, select **Create Dashboard**, then **Import dashboard**.
 2. Select the downloaded `mcxn947-vibro-pdm_dashboard_export.json`.
