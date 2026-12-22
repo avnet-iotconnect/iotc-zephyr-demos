@@ -118,14 +118,12 @@ LinkServer is NXP's free command-line flash and debug tool. It works with the bo
 
 1. Download the Windows installer from the [LinkServer product page](https://www.nxp.com/design/design-center/software/development-software/mcuxpresso-software-and-tools-/linkserver-for-microcontrollers:LINKSERVER) (a free NXP account is required).
 2. Run the `.exe` installer. It installs to `C:\NXP\LinkServer_<version>\` and also installs the MCU-Link drivers, so no separate USB driver step is needed on Windows 10 or 11.
-3. Open a **new** PowerShell window and verify the installation:
+3. Open a **new** PowerShell window and verify the installation by navigating to the installation directory:
 
    ```
-   LinkServer --version
+   cd C:\NXP\LinkServer_26.9.130    # Adjust as needed to reflect version downloaded
+   .\LinkServer --version
    ```
-
-   If the command is not found, either re-run the installer and enable the add-to-PATH option, or call the tool by its full path (`C:\NXP\LinkServer_<version>\LinkServer.exe`).
-
 ### Install a serial terminal
 
 Install [Tera Term](https://teratermproject.github.io/index-en.html) or [PuTTY](https://www.putty.org/), or use any serial terminal you already have. The board's console runs at **115200 baud, 8 data bits, no parity, 1 stop bit** (115200 8N1).
@@ -143,7 +141,7 @@ Install [Tera Term](https://teratermproject.github.io/index-en.html) or [PuTTY](
 4. **Check that the debug probe is visible.** In PowerShell:
 
    ```
-   LinkServer probes
+   .\LinkServer probes
    ```
 
    The probe is listed with its serial number. If the list is empty:
@@ -160,7 +158,7 @@ Install [Tera Term](https://teratermproject.github.io/index-en.html) or [PuTTY](
 Flash the downloaded image from PowerShell. The flash address is embedded in the `.hex` file, so no load address is needed. Adjust the path if you saved the file somewhere other than your Downloads folder:
 
 ```
-LinkServer flash MCXN947:FRDM-MCXN947 load "$env:USERPROFILE\Downloads\frdm_mcxn947_eiq-pdm-vibration.hex"
+.\LinkServer flash MCXN947:FRDM-MCXN947 load "$env:USERPROFILE\Downloads\frdm_mcxn947_eiq-pdm-vibration.hex"     # Adjust to reflect your file location
 ```
 
 When flashing completes, the board restarts and the serial console prints its provisioning guide:
@@ -186,30 +184,7 @@ Press **Enter** in the terminal; the `uart:~$` prompt confirms that the console 
 
 ---
 
-## 7. Generate the Device Identity
-
-No credentials are compiled into the image. The device generates an EC P-256 key and a self-signed certificate on-chip and stores both in flash. The private key never leaves the board; only the certificate is printed.
-
-1. Choose a **DUID** (Device Unique ID) for the board. This is a name you invent: up to 10 characters, letters and digits only, starting with a letter (for example `n947vib01`).
-2. At the console prompt, enter:
-
-   ```
-   iotcprov provision <your-duid>
-   ```
-
-3. The console prints the certificate:
-
-   ```
-   -----BEGIN CERTIFICATE-----
-   MIIB...
-   -----END CERTIFICATE-----
-   ```
-
-   Select and copy the certificate, including the `-----BEGIN CERTIFICATE-----` and `-----END CERTIFICATE-----` lines. You will paste it into /IOTCONNECT in [Step 9](#9-create-the-device).
-
----
-
-## 8. Import the Device Template
+## 7. Import the Device Template
 
 The **device template** defines the telemetry attributes and the commands for this demo. A device's template is fixed when the device is created, so import the template first.
 
@@ -222,6 +197,29 @@ The **device template** defines the telemetry attributes and the commands for th
 7. Click **Save**.
 
 The template is added as **eIQ PdM Vibration** (template code `eiqpdmvib`).
+
+---
+
+## 8. Generate the Device Identity
+
+No credentials are compiled into the image. The device generates an EC P-256 key and a self-signed certificate on-chip and stores both in flash. The private key never leaves the board; only the certificate is printed.
+
+1. Choose a **DUID** (Device Unique ID) for the board. This is a name you invent: up to 10 characters, letters and digits only, starting with a letter (for example `MyMCXN`).
+2. At the console prompt, enter:
+
+   ```
+   iotcprov provision MyMCXN
+   ```
+
+3. The console prints the certificate:
+
+   ```
+   -----BEGIN CERTIFICATE-----
+   MIIB...
+   -----END CERTIFICATE-----
+   ```
+
+   Select and copy the certificate, including the `-----BEGIN CERTIFICATE-----` and `-----END CERTIFICATE-----` lines. You will paste it into /IOTCONNECT in [Step 9](#9-create-the-device).
 
 ---
 
