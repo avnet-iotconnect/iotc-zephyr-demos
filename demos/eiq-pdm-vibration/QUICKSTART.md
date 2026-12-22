@@ -249,18 +249,18 @@ In this step you create the device in /IOTCONNECT and register the certificate t
 The device now needs your account details, which /IOTCONNECT provides as a small configuration file.
 
 1. On the device's page, click the paper-and-cog icon at the top right (above **Connection Info**) to download `iotcDeviceConfig.json`.<br><img src="../../boards/media/iotconnect/paper-and-cog.png" alt="Device configuration download icon above Connection Info" width="165"/>
-2. Open the downloaded file in a text editor such as Notepad and copy its entire contents.
-3. At the console prompt, enter `iotc config`, then paste the copied JSON when prompted:
+2. At the console prompt, enter `iotc config`, then paste the copied JSON when prompted:
 
    ```
-   uart:~$ iotc config
-   Paste iotcDeviceConfig.json (the { ... } block) now:
-   { ...paste the JSON block... }
+   iotc config
    ```
 
+3. Open the downloaded file in a text editor such as Notepad and copy its entire contents.
+
+   Paste the contents directly into the serial terminal
    The device stores the settings as soon as it receives the closing brace, and confirms with a line beginning `Stored from iotcDeviceConfig.json:`.
 
-4. Reboot the device to connect:
+5. Reboot the device to connect:
 
    ```
    kernel reboot cold
