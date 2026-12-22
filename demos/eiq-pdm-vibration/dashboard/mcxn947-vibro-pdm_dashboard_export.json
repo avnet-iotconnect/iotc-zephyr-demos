@@ -2,69 +2,6 @@
     "ddType": 2,
     "items": [
         {
-            "widgetGuid": "6A7BB4C8-1763-41EB-A490-0764F72A527F",
-            "widgetProperties": {
-                "i": "DeviceLatestValue",
-                "background": "#fff",
-                "fontColor": "#000000",
-                "fontFamily": "Proxima Nova",
-                "fontSize": "25",
-                "title": "Device Info",
-                "titleAlign": "",
-                "contents": {
-                    "devicelatestvalue": {
-                        "device": {
-                            "deviceGuid": "D12E6A97-2AC5-47DD-AE8D-0A525705BFC2",
-                            "deviceUniqueId": "mclMCXvib"
-                        },
-                        "boxtypes": "3",
-                        "attributes": {
-                            "attribute": [
-                                {
-                                    "attributeGuid": "sys.fw",
-                                    "attributeName": "sys.fw"
-                                },
-                                {
-                                    "attributeGuid": "sys.reset_cause",
-                                    "attributeName": "sys.reset_cause"
-                                },
-                                {
-                                    "attributeGuid": "sys.uptime_s",
-                                    "attributeName": "sys.uptime_s"
-                                },
-                                {
-                                    "attributeGuid": "sys.freq_mhz",
-                                    "attributeName": "sys.freq_mhz"
-                                },
-                                {
-                                    "attributeGuid": "sys.heap_free",
-                                    "attributeName": "sys.heap_free"
-                                },
-                                {
-                                    "attributeGuid": "sys.heap_used",
-                                    "attributeName": "sys.heap_used"
-                                }
-                            ]
-                        },
-                        "attrType": "1",
-                        "key": "devicelatestvalue"
-                    }
-                }
-            },
-            "properties": {
-                "x": "52",
-                "y": "0",
-                "w": "15",
-                "h": "16",
-                "i": "DeviceLatestValue",
-                "minW": "15",
-                "minH": "16",
-                "maxH": "16",
-                "maxW": "15",
-                "isStatic": "false"
-            }
-        },
-        {
             "widgetGuid": "21A18C90-2DBC-4283-89D2-B01E1B70E363",
             "widgetProperties": {
                 "i": "gauge",
@@ -77,8 +14,8 @@
                 "contents": {
                     "gauge": {
                         "device": {
-                            "deviceGuid": "D12E6A97-2AC5-47DD-AE8D-0A525705BFC2",
-                            "deviceUniqueId": "mclMCXvib"
+                            "deviceGuid": "1ACB7990-9261-43C2-8380-B4B4117B3FBD",
+                            "deviceUniqueId": "mclMCXvib2"
                         },
                         "attributes": {
                             "attribute": [
@@ -88,10 +25,10 @@
                                     "displayName": "Anomaly score",
                                     "checked": "true",
                                     "dataType": "DECIMAL",
-                                    "attributeLatestValue": "0.6182953065341",
-                                    "deviceUpdatedDate": "2026-07-09T03:45:45.000Z",
+                                    "attributeLatestValue": "0.8083779930725",
+                                    "deviceUpdatedDate": "2026-08-27T18:49:47.000Z",
                                     "gatewayUpdatedDate": "NA",
-                                    "attributeValue": "0.6182953065341"
+                                    "attributeValue": "0.8083779930725"
                                 },
                                 {
                                     "attributeGuid": "B8822A4A-8B15-4AF0-A3A1-6F503525FFE6",
@@ -99,10 +36,10 @@
                                     "displayName": "Vibration RMS",
                                     "checked": "false",
                                     "dataType": "DECIMAL",
-                                    "attributeLatestValue": "0.4869718139202",
-                                    "deviceUpdatedDate": "2026-07-09T03:45:45.000Z",
+                                    "attributeLatestValue": "0.2811420008044",
+                                    "deviceUpdatedDate": "2026-08-27T18:49:47.000Z",
                                     "gatewayUpdatedDate": "NA",
-                                    "attributeValue": "0.4869718139202"
+                                    "attributeValue": "0.2811420008044"
                                 },
                                 {
                                     "attributeGuid": "3EE5A9A8-5185-4869-8091-EC69B9F8198D",
@@ -110,10 +47,10 @@
                                     "displayName": "RMS X",
                                     "checked": "false",
                                     "dataType": "DECIMAL",
-                                    "attributeLatestValue": "0.4748333313604",
-                                    "deviceUpdatedDate": "2026-07-09T03:45:45.000Z",
+                                    "attributeLatestValue": "0.1594449673857",
+                                    "deviceUpdatedDate": "2026-08-27T18:49:47.000Z",
                                     "gatewayUpdatedDate": "NA",
-                                    "attributeValue": "0.4748333313604"
+                                    "attributeValue": "0.1594449673857"
                                 },
                                 {
                                     "attributeGuid": "A61AFDC2-860B-4E3B-9FB3-21F594CB8FD4",
@@ -121,10 +58,10 @@
                                     "displayName": "RMS Y",
                                     "checked": "false",
                                     "dataType": "DECIMAL",
-                                    "attributeLatestValue": "0.0599597609478",
-                                    "deviceUpdatedDate": "2026-07-09T03:45:45.000Z",
+                                    "attributeLatestValue": "0.0874219790848",
+                                    "deviceUpdatedDate": "2026-08-27T18:49:47.000Z",
                                     "gatewayUpdatedDate": "NA",
-                                    "attributeValue": "0.0599597609478"
+                                    "attributeValue": "0.0874219790848"
                                 },
                                 {
                                     "attributeGuid": "9A7E6290-0855-43C5-9898-19F15B9E6B9C",
@@ -132,10 +69,10 @@
                                     "displayName": "RMS Z",
                                     "checked": "false",
                                     "dataType": "DECIMAL",
-                                    "attributeLatestValue": "0.0898870516205",
-                                    "deviceUpdatedDate": "2026-07-09T03:45:45.000Z",
+                                    "attributeLatestValue": "0.2144190396504",
+                                    "deviceUpdatedDate": "2026-08-27T18:49:47.000Z",
                                     "gatewayUpdatedDate": "NA",
-                                    "attributeValue": "0.0898870516205"
+                                    "attributeValue": "0.2144190396504"
                                 },
                                 {
                                     "attributeGuid": "475FDA66-FF61-4A66-9752-477C74F08A43",
@@ -143,10 +80,10 @@
                                     "displayName": "CPU load",
                                     "checked": "false",
                                     "dataType": "DECIMAL",
-                                    "attributeLatestValue": "0.7967641423155",
-                                    "deviceUpdatedDate": "2026-07-09T03:45:45.000Z",
+                                    "attributeLatestValue": "0.7939990146068",
+                                    "deviceUpdatedDate": "2026-08-27T18:49:47.000Z",
                                     "gatewayUpdatedDate": "NA",
-                                    "attributeValue": "0.7967641423155"
+                                    "attributeValue": "0.7939990146068"
                                 },
                                 {
                                     "attributeGuid": "7355597D-2F27-4B94-8DFE-8C10C615DBC3",
@@ -155,7 +92,7 @@
                                     "checked": "false",
                                     "dataType": "DECIMAL",
                                     "attributeLatestValue": "150",
-                                    "deviceUpdatedDate": "2026-07-09T03:45:45.000Z",
+                                    "deviceUpdatedDate": "2026-08-27T18:49:47.000Z",
                                     "gatewayUpdatedDate": "NA",
                                     "attributeValue": "150"
                                 },
@@ -165,10 +102,10 @@
                                     "displayName": "Heap used",
                                     "checked": "false",
                                     "dataType": "DECIMAL",
-                                    "attributeLatestValue": "6660",
-                                    "deviceUpdatedDate": "2026-07-09T03:45:45.000Z",
+                                    "attributeLatestValue": "6668",
+                                    "deviceUpdatedDate": "2026-08-27T18:49:47.000Z",
                                     "gatewayUpdatedDate": "NA",
-                                    "attributeValue": "6660"
+                                    "attributeValue": "6668"
                                 },
                                 {
                                     "attributeGuid": "F6CE0171-8A9D-437A-A462-0F6B2F4FBE15",
@@ -176,10 +113,10 @@
                                     "displayName": "Heap free",
                                     "checked": "false",
                                     "dataType": "DECIMAL",
-                                    "attributeLatestValue": "25872",
-                                    "deviceUpdatedDate": "2026-07-09T03:45:45.000Z",
+                                    "attributeLatestValue": "25864",
+                                    "deviceUpdatedDate": "2026-08-27T18:49:47.000Z",
                                     "gatewayUpdatedDate": "NA",
-                                    "attributeValue": "25872"
+                                    "attributeValue": "25864"
                                 },
                                 {
                                     "attributeGuid": "B6BD0B19-9E51-4FCA-A50B-7C5349AD406A",
@@ -187,10 +124,10 @@
                                     "displayName": "Uptime",
                                     "checked": "false",
                                     "dataType": "DECIMAL",
-                                    "attributeLatestValue": "1356.172",
-                                    "deviceUpdatedDate": "2026-07-09T03:45:45.000Z",
+                                    "attributeLatestValue": "74381.303",
+                                    "deviceUpdatedDate": "2026-08-27T18:49:47.000Z",
                                     "gatewayUpdatedDate": "NA",
-                                    "attributeValue": "1356.172"
+                                    "attributeValue": "74381.303"
                                 }
                             ]
                         },
@@ -224,7 +161,7 @@
             },
             "properties": {
                 "x": "0",
-                "y": "15",
+                "y": "0",
                 "w": "10",
                 "h": "9",
                 "i": "gauge",
@@ -248,8 +185,8 @@
                 "contents": {
                     "gauge": {
                         "device": {
-                            "deviceGuid": "D12E6A97-2AC5-47DD-AE8D-0A525705BFC2",
-                            "deviceUniqueId": "mclMCXvib"
+                            "deviceGuid": "1ACB7990-9261-43C2-8380-B4B4117B3FBD",
+                            "deviceUniqueId": "mclMCXvib2"
                         },
                         "attributes": {
                             "attribute": [
@@ -395,7 +332,7 @@
             },
             "properties": {
                 "x": "10",
-                "y": "15",
+                "y": "0",
                 "w": "10",
                 "h": "9",
                 "i": "gauge",
@@ -419,8 +356,8 @@
                 "contents": {
                     "gauge": {
                         "device": {
-                            "deviceGuid": "D12E6A97-2AC5-47DD-AE8D-0A525705BFC2",
-                            "deviceUniqueId": "mclMCXvib"
+                            "deviceGuid": "1ACB7990-9261-43C2-8380-B4B4117B3FBD",
+                            "deviceUniqueId": "mclMCXvib2"
                         },
                         "attributes": {
                             "attribute": [
@@ -566,7 +503,7 @@
             },
             "properties": {
                 "x": "20",
-                "y": "15",
+                "y": "0",
                 "w": "10",
                 "h": "9",
                 "i": "gauge",
@@ -590,8 +527,8 @@
                 "contents": {
                     "gauge": {
                         "device": {
-                            "deviceGuid": "D12E6A97-2AC5-47DD-AE8D-0A525705BFC2",
-                            "deviceUniqueId": "mclMCXvib"
+                            "deviceGuid": "1ACB7990-9261-43C2-8380-B4B4117B3FBD",
+                            "deviceUniqueId": "mclMCXvib2"
                         },
                         "attributes": {
                             "attribute": [
@@ -737,7 +674,7 @@
             },
             "properties": {
                 "x": "30",
-                "y": "15",
+                "y": "0",
                 "w": "10",
                 "h": "9",
                 "i": "gauge",
@@ -761,8 +698,8 @@
                 "contents": {
                     "Transformation": {
                         "device": {
-                            "deviceGuid": "D12E6A97-2AC5-47DD-AE8D-0A525705BFC2",
-                            "deviceUniqueId": "mclMCXvib"
+                            "deviceGuid": "1ACB7990-9261-43C2-8380-B4B4117B3FBD",
+                            "deviceUniqueId": "mclMCXvib2"
                         },
                         "attributes": {
                             "attribute": [
@@ -773,7 +710,7 @@
                                     "checked": "false",
                                     "dataType": "STRING",
                                     "attributeLatestValue": "fault",
-                                    "deviceUpdatedDate": "2026-07-16T16:47:48.000Z",
+                                    "deviceUpdatedDate": "2026-12-22T20:24:46.000Z",
                                     "gatewayUpdatedDate": "NA",
                                     "attributeValue": "fault"
                                 },
@@ -783,10 +720,10 @@
                                     "displayName": "Anomaly score",
                                     "checked": "false",
                                     "dataType": "DECIMAL",
-                                    "attributeLatestValue": "0.7459395226679",
-                                    "deviceUpdatedDate": "2026-07-16T16:47:48.000Z",
+                                    "attributeLatestValue": "0.9952627634630",
+                                    "deviceUpdatedDate": "2026-12-22T20:24:46.000Z",
                                     "gatewayUpdatedDate": "NA",
-                                    "attributeValue": "0.7459395226679"
+                                    "attributeValue": "0.9952627634630"
                                 },
                                 {
                                     "attributeGuid": "B8822A4A-8B15-4AF0-A3A1-6F503525FFE6",
@@ -794,10 +731,10 @@
                                     "displayName": "Vibration RMS",
                                     "checked": "false",
                                     "dataType": "DECIMAL",
-                                    "attributeLatestValue": "0.0157073411839",
-                                    "deviceUpdatedDate": "2026-07-16T16:47:48.000Z",
+                                    "attributeLatestValue": "0.4177478311016",
+                                    "deviceUpdatedDate": "2026-12-22T20:24:46.000Z",
                                     "gatewayUpdatedDate": "NA",
-                                    "attributeValue": "0.0157073411839"
+                                    "attributeValue": "0.4177478311016"
                                 },
                                 {
                                     "attributeGuid": "3EE5A9A8-5185-4869-8091-EC69B9F8198D",
@@ -805,10 +742,10 @@
                                     "displayName": "RMS X",
                                     "checked": "false",
                                     "dataType": "DECIMAL",
-                                    "attributeLatestValue": "0.0082657569418",
-                                    "deviceUpdatedDate": "2026-07-16T16:47:48.000Z",
+                                    "attributeLatestValue": "0.1993638386865",
+                                    "deviceUpdatedDate": "2026-12-22T20:24:46.000Z",
                                     "gatewayUpdatedDate": "NA",
-                                    "attributeValue": "0.0082657569418"
+                                    "attributeValue": "0.1993638386865"
                                 },
                                 {
                                     "attributeGuid": "A61AFDC2-860B-4E3B-9FB3-21F594CB8FD4",
@@ -816,10 +753,10 @@
                                     "displayName": "RMS Y",
                                     "checked": "false",
                                     "dataType": "DECIMAL",
-                                    "attributeLatestValue": "0.0092088505485",
-                                    "deviceUpdatedDate": "2026-07-16T16:47:48.000Z",
+                                    "attributeLatestValue": "0.0700344167599",
+                                    "deviceUpdatedDate": "2026-12-22T20:24:46.000Z",
                                     "gatewayUpdatedDate": "NA",
-                                    "attributeValue": "0.0092088505485"
+                                    "attributeValue": "0.0700344167599"
                                 },
                                 {
                                     "attributeGuid": "9A7E6290-0855-43C5-9898-19F15B9E6B9C",
@@ -827,21 +764,43 @@
                                     "displayName": "RMS Z",
                                     "checked": "false",
                                     "dataType": "DECIMAL",
-                                    "attributeLatestValue": "0.0096744457631",
-                                    "deviceUpdatedDate": "2026-07-16T16:47:48.000Z",
+                                    "attributeLatestValue": "0.3603643859809",
+                                    "deviceUpdatedDate": "2026-12-22T20:24:46.000Z",
                                     "gatewayUpdatedDate": "NA",
-                                    "attributeValue": "0.0096744457631"
+                                    "attributeValue": "0.3603643859809"
                                 },
                                 {
                                     "attributeGuid": "0A6B09E0-4817-400A-A2D5-4ADC0579DF79",
                                     "attributeName": "vib.motor",
                                     "displayName": "Driven motor",
+                                    "checked": "false",
+                                    "dataType": "STRING",
+                                    "attributeLatestValue": "unbalanced",
+                                    "deviceUpdatedDate": "2026-12-22T20:24:46.000Z",
+                                    "gatewayUpdatedDate": "NA",
+                                    "attributeValue": "unbalanced"
+                                },
+                                {
+                                    "attributeGuid": "160F170F-0B58-4231-B4AC-B45425F8AB3F",
+                                    "attributeName": "vib.source",
+                                    "displayName": "Classifier",
+                                    "checked": "false",
+                                    "dataType": "STRING",
+                                    "attributeLatestValue": "eiq-model",
+                                    "deviceUpdatedDate": "2026-12-22T20:24:46.000Z",
+                                    "gatewayUpdatedDate": "NA",
+                                    "attributeValue": "eiq-model"
+                                },
+                                {
+                                    "attributeGuid": "E0ED3CD4-BE4F-4004-8B6A-4024A9081772",
+                                    "attributeName": "vib.model_class",
+                                    "displayName": "Model class",
                                     "checked": "true",
                                     "dataType": "STRING",
-                                    "attributeLatestValue": "idle",
-                                    "deviceUpdatedDate": "2026-07-16T16:47:48.000Z",
+                                    "attributeLatestValue": "unbalanced",
+                                    "deviceUpdatedDate": "2026-12-22T20:24:46.000Z",
                                     "gatewayUpdatedDate": "NA",
-                                    "attributeValue": "idle"
+                                    "attributeValue": "unbalanced"
                                 },
                                 {
                                     "attributeGuid": "475FDA66-FF61-4A66-9752-477C74F08A43",
@@ -849,10 +808,10 @@
                                     "displayName": "CPU load",
                                     "checked": "false",
                                     "dataType": "DECIMAL",
-                                    "attributeLatestValue": "0.7933013393468",
-                                    "deviceUpdatedDate": "2026-07-16T16:47:48.000Z",
+                                    "attributeLatestValue": "0.5066916242360",
+                                    "deviceUpdatedDate": "2026-12-22T20:24:46.000Z",
                                     "gatewayUpdatedDate": "NA",
-                                    "attributeValue": "0.7933013393468"
+                                    "attributeValue": "0.5066916242360"
                                 },
                                 {
                                     "attributeGuid": "7355597D-2F27-4B94-8DFE-8C10C615DBC3",
@@ -861,7 +820,7 @@
                                     "checked": "false",
                                     "dataType": "DECIMAL",
                                     "attributeLatestValue": "150",
-                                    "deviceUpdatedDate": "2026-07-16T16:47:48.000Z",
+                                    "deviceUpdatedDate": "2026-12-22T20:24:46.000Z",
                                     "gatewayUpdatedDate": "NA",
                                     "attributeValue": "150"
                                 },
@@ -871,10 +830,10 @@
                                     "displayName": "Heap used",
                                     "checked": "false",
                                     "dataType": "DECIMAL",
-                                    "attributeLatestValue": "6660",
-                                    "deviceUpdatedDate": "2026-07-16T16:47:48.000Z",
+                                    "attributeLatestValue": "10836",
+                                    "deviceUpdatedDate": "2026-12-22T20:24:46.000Z",
                                     "gatewayUpdatedDate": "NA",
-                                    "attributeValue": "6660"
+                                    "attributeValue": "10836"
                                 },
                                 {
                                     "attributeGuid": "F6CE0171-8A9D-437A-A462-0F6B2F4FBE15",
@@ -882,10 +841,10 @@
                                     "displayName": "Heap free",
                                     "checked": "false",
                                     "dataType": "DECIMAL",
-                                    "attributeLatestValue": "25872",
-                                    "deviceUpdatedDate": "2026-07-16T16:47:48.000Z",
+                                    "attributeLatestValue": "21696",
+                                    "deviceUpdatedDate": "2026-12-22T20:24:46.000Z",
                                     "gatewayUpdatedDate": "NA",
-                                    "attributeValue": "25872"
+                                    "attributeValue": "21696"
                                 },
                                 {
                                     "attributeGuid": "B6BD0B19-9E51-4FCA-A50B-7C5349AD406A",
@@ -893,10 +852,10 @@
                                     "displayName": "Uptime",
                                     "checked": "false",
                                     "dataType": "DECIMAL",
-                                    "attributeLatestValue": "59397.033",
-                                    "deviceUpdatedDate": "2026-07-16T16:47:48.000Z",
+                                    "attributeLatestValue": "648.931",
+                                    "deviceUpdatedDate": "2026-12-22T20:24:46.000Z",
                                     "gatewayUpdatedDate": "NA",
-                                    "attributeValue": "59397.033"
+                                    "attributeValue": "648.931"
                                 },
                                 {
                                     "attributeGuid": "14B3F0B3-EE35-414D-ACF1-36534460D9D0",
@@ -904,10 +863,10 @@
                                     "displayName": "Reset cause",
                                     "checked": "false",
                                     "dataType": "STRING",
-                                    "attributeLatestValue": "power-on",
-                                    "deviceUpdatedDate": "2026-07-16T16:47:48.000Z",
+                                    "attributeLatestValue": "software",
+                                    "deviceUpdatedDate": "2026-12-22T20:24:46.000Z",
                                     "gatewayUpdatedDate": "NA",
-                                    "attributeValue": "power-on"
+                                    "attributeValue": "software"
                                 },
                                 {
                                     "attributeGuid": "9605D1DD-A24C-4098-A651-C02E98F39F25",
@@ -916,7 +875,7 @@
                                     "checked": "false",
                                     "dataType": "STRING",
                                     "attributeLatestValue": "0.1.0",
-                                    "deviceUpdatedDate": "2026-07-16T16:47:48.000Z",
+                                    "deviceUpdatedDate": "2026-12-22T20:24:46.000Z",
                                     "gatewayUpdatedDate": "NA",
                                     "attributeValue": "0.1.0"
                                 }
@@ -929,7 +888,7 @@
                                 "condition": "eq",
                                 "conditionValue": "idle",
                                 "type": "Url",
-                                "errors": "",
+                                "errors": null,
                                 "typeValue": "https://iotcimage.s3.us-east-1.amazonaws.com/dashboards/NXP/eIQ-PdM/state-idle.png",
                                 "isShowLiveFontColor": "false"
                             },
@@ -937,7 +896,7 @@
                                 "condition": "eq",
                                 "conditionValue": "balanced",
                                 "type": "Url",
-                                "errors": "",
+                                "errors": null,
                                 "typeValue": "https://iotcimage.s3.us-east-1.amazonaws.com/dashboards/NXP/eIQ-PdM/state-healthy.png",
                                 "isShowLiveFontColor": "false"
                             },
@@ -945,7 +904,7 @@
                                 "condition": "eq",
                                 "conditionValue": "unbalanced",
                                 "type": "Url",
-                                "errors": "",
+                                "errors": null,
                                 "typeValue": "https://iotcimage.s3.us-east-1.amazonaws.com/dashboards/NXP/eIQ-PdM/state-fault.png",
                                 "isShowLiveFontColor": "false"
                             },
@@ -953,7 +912,7 @@
                                 "condition": "eq",
                                 "conditionValue": "both",
                                 "type": "Url",
-                                "errors": "",
+                                "errors": null,
                                 "typeValue": "https://iotcimage.s3.us-east-1.amazonaws.com/dashboards/NXP/eIQ-PdM/state-both.png",
                                 "isShowLiveFontColor": "false"
                             }
@@ -964,12 +923,78 @@
             },
             "properties": {
                 "x": "40",
-                "y": "15",
+                "y": "0",
                 "w": "12",
                 "h": "9",
                 "i": "Transformation",
                 "minW": "7",
                 "minH": "4",
+                "isStatic": "false"
+            }
+        },
+        {
+            "widgetGuid": "6A7BB4C8-1763-41EB-A490-0764F72A527F",
+            "widgetProperties": {
+                "i": "DeviceLatestValue",
+                "background": "#fff",
+                "fontColor": "#000000",
+                "fontFamily": "Proxima Nova",
+                "fontSize": "25",
+                "title": "Device Info",
+                "titleAlign": "",
+                "contents": {
+                    "devicelatestvalue": {
+                        "device": {
+                            "deviceGuid": "1ACB7990-9261-43C2-8380-B4B4117B3FBD",
+                            "deviceUniqueId": "mclMCXvib2"
+                        },
+                        "boxtypes": "3",
+                        "attributes": {
+                            "attribute": [
+                                {
+                                    "attributeGuid": "sys.fw",
+                                    "attributeName": "sys.fw"
+                                },
+                                {
+                                    "attributeGuid": "sys.reset_cause",
+                                    "attributeName": "sys.reset_cause"
+                                },
+                                {
+                                    "attributeGuid": "sys.uptime_s",
+                                    "attributeName": "sys.uptime_s"
+                                },
+                                {
+                                    "attributeGuid": "sys.freq_mhz",
+                                    "attributeName": "sys.freq_mhz"
+                                },
+                                {
+                                    "attributeGuid": "sys.heap_free",
+                                    "attributeName": "sys.heap_free"
+                                },
+                                {
+                                    "attributeGuid": "sys.heap_used",
+                                    "attributeName": "sys.heap_used"
+                                }
+                            ]
+                        },
+                        "attrType": "1",
+                        "key": "devicelatestvalue",
+                        "valueFontSize": "18",
+                        "valueFontColor": "#343434",
+                        "valueFontFamily": "Arimo"
+                    }
+                }
+            },
+            "properties": {
+                "x": "52",
+                "y": "0",
+                "w": "15",
+                "h": "16",
+                "i": "DeviceLatestValue",
+                "minW": "15",
+                "minH": "16",
+                "maxH": "16",
+                "maxW": "15",
                 "isStatic": "false"
             }
         },
@@ -986,8 +1011,8 @@
                 "contents": {
                     "liveChart": {
                         "device": {
-                            "deviceGuid": "D12E6A97-2AC5-47DD-AE8D-0A525705BFC2",
-                            "deviceUniqueId": "mclMCXvib"
+                            "deviceGuid": "1ACB7990-9261-43C2-8380-B4B4117B3FBD",
+                            "deviceUniqueId": "mclMCXvib2"
                         },
                         "attributes": {
                             "attribute": [
@@ -1111,7 +1136,7 @@
             },
             "properties": {
                 "x": "0",
-                "y": "24",
+                "y": "9",
                 "w": "31",
                 "h": "18",
                 "i": "LiveLineChart",
@@ -1132,19 +1157,19 @@
                 "titleAlign": "",
                 "contents": {
                     "control": {
-                        "device": "mclMCXvib",
-                        "deviceGuid": "D12E6A97-2AC5-47DD-AE8D-0A525705BFC2",
+                        "device": "mclMCXvib2",
+                        "deviceGuid": "1ACB7990-9261-43C2-8380-B4B4117B3FBD",
                         "controlType": "button",
                         "leftText": "Off",
                         "leftCommand": "inject-healthy",
                         "leftSwitchColor": "#9b9b9b",
-                        "leftBackgroundColor": "",
-                        "leftParam": "",
+                        "leftBackgroundColor": null,
+                        "leftParam": null,
                         "rightText": "On",
                         "rightCommand": "motor-stop",
                         "rightSwitchColor": "#b8e986",
-                        "rightBackgroundColor": "",
-                        "rightParam": "",
+                        "rightBackgroundColor": null,
+                        "rightParam": null,
                         "showStatus": "true",
                         "template": "19D7B24F-AEDE-4579-BA22-CC395A3C586E",
                         "key": "control",
@@ -1155,7 +1180,7 @@
             },
             "properties": {
                 "x": "31",
-                "y": "24",
+                "y": "9",
                 "w": "9",
                 "h": "6",
                 "i": "Control",
@@ -1179,8 +1204,8 @@
                 "contents": {
                     "pie": {
                         "device": {
-                            "deviceGuid": "D12E6A97-2AC5-47DD-AE8D-0A525705BFC2",
-                            "deviceUniqueId": "mclMCXvib"
+                            "deviceGuid": "1ACB7990-9261-43C2-8380-B4B4117B3FBD",
+                            "deviceUniqueId": "mclMCXvib2"
                         },
                         "attributes": {
                             "attribute": [
@@ -1349,7 +1374,7 @@
             },
             "properties": {
                 "x": "40",
-                "y": "24",
+                "y": "9",
                 "w": "12",
                 "h": "8",
                 "i": "pie",
@@ -1372,19 +1397,19 @@
                 "titleAlign": "",
                 "contents": {
                     "control": {
-                        "device": "mclMCXvib",
-                        "deviceGuid": "D12E6A97-2AC5-47DD-AE8D-0A525705BFC2",
+                        "device": "mclMCXvib2",
+                        "deviceGuid": "1ACB7990-9261-43C2-8380-B4B4117B3FBD",
                         "controlType": "button",
                         "leftText": "Healthy",
                         "leftCommand": "inject-fault",
                         "leftSwitchColor": "#9b9b9b",
-                        "leftBackgroundColor": "",
-                        "leftParam": "",
+                        "leftBackgroundColor": null,
+                        "leftParam": null,
                         "rightText": "Fault",
                         "rightCommand": "inject-healthy",
                         "rightSwitchColor": "#d0021b",
-                        "rightBackgroundColor": "",
-                        "rightParam": "",
+                        "rightBackgroundColor": null,
+                        "rightParam": null,
                         "showStatus": "true",
                         "template": "19D7B24F-AEDE-4579-BA22-CC395A3C586E",
                         "key": "control",
@@ -1395,7 +1420,7 @@
             },
             "properties": {
                 "x": "31",
-                "y": "30",
+                "y": "15",
                 "w": "9",
                 "h": "6",
                 "i": "Control",
@@ -1419,14 +1444,65 @@
                 "contents": {
                     "deviceCommand": {
                         "template": "19D7B24F-AEDE-4579-BA22-CC395A3C586E",
-                        "device": "mclMCXvib",
-                        "deviceGuid": "D12E6A97-2AC5-47DD-AE8D-0A525705BFC2"
+                        "device": "mclMCXvib2",
+                        "deviceGuid": "1ACB7990-9261-43C2-8380-B4B4117B3FBD",
+                        "command": [
+                            {
+                                "guid": "2689EF41-E229-462E-8FB0-114E9141540B",
+                                "name": "Motor Stop",
+                                "command": "motor-stop",
+                                "label": "Motor Stop",
+                                "value": "motor-stop"
+                            },
+                            {
+                                "guid": "F7530119-29D2-4949-826F-25AB8650CEBA",
+                                "name": "Reboot",
+                                "command": "reboot",
+                                "label": "Reboot",
+                                "value": "reboot"
+                            },
+                            {
+                                "guid": "1F353C3B-CA53-4ED4-9AA2-3F7A6F8C8DF2",
+                                "name": "Inject Fault",
+                                "command": "inject-fault",
+                                "label": "Inject Fault",
+                                "value": "inject-fault"
+                            },
+                            {
+                                "guid": "B0C032A3-5AFC-4EED-A5F5-475DB7323B9B",
+                                "name": "Run Both Motors",
+                                "command": "run-both",
+                                "label": "Run Both Motors",
+                                "value": "run-both"
+                            },
+                            {
+                                "guid": "85565AAA-A9AD-4FD5-B244-55844366823E",
+                                "name": "Set Interval",
+                                "command": "set-interval",
+                                "label": "Set Interval",
+                                "value": "set-interval"
+                            },
+                            {
+                                "guid": "84C5DA67-75FA-4CC1-BCA5-CFAC8A214F7A",
+                                "name": "Inject Healthy",
+                                "command": "inject-healthy",
+                                "label": "Inject Healthy",
+                                "value": "inject-healthy"
+                            },
+                            {
+                                "guid": "98A6CBD4-4D0E-42AA-8863-F92891774B40",
+                                "name": "Set Threshold",
+                                "command": "set-threshold",
+                                "label": "Set Threshold",
+                                "value": "set-threshold"
+                            }
+                        ]
                     }
                 }
             },
             "properties": {
                 "x": "40",
-                "y": "32",
+                "y": "17",
                 "w": "27",
                 "h": "10",
                 "i": "DeviceCommand",
@@ -1449,19 +1525,19 @@
                 "titleAlign": "",
                 "contents": {
                     "control": {
-                        "device": "mclMCXvib",
-                        "deviceGuid": "D12E6A97-2AC5-47DD-AE8D-0A525705BFC2",
+                        "device": "mclMCXvib2",
+                        "deviceGuid": "1ACB7990-9261-43C2-8380-B4B4117B3FBD",
                         "controlType": "button",
                         "leftText": "Healthy",
                         "leftCommand": "run-both",
                         "leftSwitchColor": "#9b9b9b",
-                        "leftBackgroundColor": "",
-                        "leftParam": "",
+                        "leftBackgroundColor": null,
+                        "leftParam": null,
                         "rightText": "Fault",
                         "rightCommand": "inject-healthy",
                         "rightSwitchColor": "#f5a623",
-                        "rightBackgroundColor": "",
-                        "rightParam": "",
+                        "rightBackgroundColor": null,
+                        "rightParam": null,
                         "showStatus": "true",
                         "template": "19D7B24F-AEDE-4579-BA22-CC395A3C586E",
                         "key": "control",
@@ -1472,7 +1548,7 @@
             },
             "properties": {
                 "x": "31",
-                "y": "36",
+                "y": "21",
                 "w": "9",
                 "h": "6",
                 "i": "Control",

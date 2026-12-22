@@ -41,14 +41,14 @@ The demo is an end-to-end machine-learning predictive-maintenance loop on a sing
 | **Click** | ML Vibro Sens Click on the mikroBUS socket (I²C `0x18` plus the BAL/UNB motor pins) |
 | **Connectivity** | Onboard Ethernet (RJ45), DHCP |
 | **Console** | MCU-Link USB serial port at 115200 8N1 |
-| **ML model** | eIQ Time Series Studio n-class classifier (Random Forest, about 276 KB of flash, 0.05 ms per inference) |
+| **ML model** | eIQ Time Series Studio 4-class classifier, one decision per 1-second window of vibration |
 
 The prebuilt image contains the pretrained model and no credentials; the device generates its own key and certificate during provisioning. The image is hardware-verified exactly as published: flashed, provisioned, and connected on a FRDM-MCXN947 with the Click seated.
 
 <table>
 <tr>
 <td width="250" align="center">
-<a href="TRAINING.md"><img src="docs/images/training-finished2.jpg" alt="eIQ Time Series Studio after training: training curve, validation results, and confusion matrix" width="230"/></a>
+<a href="TRAINING.md"><img src="docs/images/training-finished2.png" alt="eIQ Time Series Studio after training: training curve, validation results, and confusion matrix" width="230"/></a>
 <br/><em>NXP eIQ Time Series Studio</em>
 </td>
 <td>
@@ -269,7 +269,7 @@ The device now needs your account details, which /IOTCONNECT provides as a small
 The board boots, loads its stored identity, and connects: network up, SNTP time sync, /IOTCONNECT discovery, then mutual-TLS MQTT. The console shows:
 
 ```
-<inf> eiq_pdm: eIQ TSS model ready: 4-class classifier (per-sample)
+<inf> eiq_pdm: eIQ TSS model ready: 4-class classifier (per-window)
 <inf> eiq_pdm: Provisioned as duid=n947vib01 -- bringing up network
 <inf> eiq_pdm: Connected. Send C2D 'inject-fault' / 'inject-healthy' / 'motor-stop' to drive the demo.
 ```
@@ -307,7 +307,7 @@ The dashboard binds to the template's `vib.*` and `sys.*` attributes and to its 
 4. Click **Save**.
 
 > [!NOTE]
-> The **PdM Status** image widget switches between hosted state images according to `vib.state`. If it comes up empty on your account, edit the widget and re-point its image URLs, or switch it to upload mode.
+> The **PdM Status** image widget switches between hosted state images according to `vib.model_class`, the class the model detected. If it comes up empty on your account, edit the widget and re-point its image URLs, or switch it to upload mode.
 
 ---
 
@@ -326,26 +326,29 @@ Send commands from the dashboard or from the device's **Command** panel in /IOTC
 | `set-interval <s>` | Changes the reporting interval, in seconds |
 | `reboot` | Restarts the device |
 
-A typical sequence is `inject-healthy` for a baseline, then `inject-fault`. The console shows the change within a window or two:
+A typical sequence is `inject-healthy` for a baseline, then `inject-fault`. The console shows the change with the next report:
 
 ```
-<inf> eiq_pdm: vib: state=healthy score=0.08 rms=0.220 src=eiq-model (driving balanced)
-<inf> eiq_pdm: vib: state=fault score=0.87 rms=0.502 src=eiq-model (driving unbalanced)
+<inf> eiq_pdm: vib: state=healthy score=0.00 rms=0.460 src=eiq-model (driving balanced)
+<inf> eiq_pdm: vib: state=fault score=1.00 rms=0.527 src=eiq-model (driving unbalanced)
 ```
+
+> [!NOTE]
+> The model judges each one-second window on its own. A knock on the board or on the table puts a spike into that window, and a window with a spike in it can read as a single `fault`. Rest the board on a firm surface where it will not be bumped.
 
 ### Telemetry
 
 | Attribute | Meaning |
 |---|---|
 | `vib.state` | Machine state: `healthy` or `fault` |
-| `vib.anomaly_score` | Mean fault probability from the model, 0 to 1 |
+| `vib.anomaly_score` | The model's fault probability for the window, 0 to 1 |
 | `vib.rms_g`, `vib.rms_x`, `vib.rms_y`, `vib.rms_z` | Measured vibration, overall and per axis, in g RMS |
 | `vib.motor` | The motor state the cloud requested |
 | `vib.model_class` | The raw class the model detected: `idle`, `balanced`, `unbalanced`, or `both` |
 | `vib.source` | The classifier in use: `eiq-model` for the prebuilt image |
 | `sys.*` | Device vitals: CPU load, heap, uptime, and firmware version |
 
-`vib.motor` is the injected ground truth and `vib.model_class` is what the model detected. The demo is watching the second follow the first within a second or two.
+`vib.motor` is the injected ground truth and `vib.model_class` is what the model detected. The demo is watching the second follow the first within a few seconds.
 
 > [!NOTE]
 > To protect your /IOTCONNECT message quota, the firmware stops publishing telemetry after 500 messages per boot, which is roughly 25 minutes at the default reporting interval. The console announces the limit when the device connects and again when it is reached. Reboot the device to reset the count, or change the limit from the console with `iotc limit <n>` (`0` removes the limit).

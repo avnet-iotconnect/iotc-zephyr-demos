@@ -6,7 +6,7 @@ package is here automatically, replacing the RMS-threshold heuristic.
 
 | File | What |
 |---|---|
-| `libtss.a` | the generated static library (exports `tss_get_task_ops`; the tree data is embedded) |
+| `libtss.a` | the generated static library (exports `tss_get_task_ops`; the model data is embedded) |
 | `TimeSeries.h` | the C API (`init` / `predict`) |
 | `algorithm.dat`, `metadata.json` | model data + metadata (reference — accuracy, confusion matrix, build flags) |
 | `LICENSE.txt` | **NXP license — read this** (see below) |
@@ -19,25 +19,44 @@ package is here automatically, replacing the RMS-threshold heuristic.
 
 ## The shipped model
 
-**4-class Random Forest** (`idle` / `balanced` / `unbalanced` / `both`) trained
-on this demo's own motor-driven capture (see [`../training/`](../training/)):
-balanced accuracy 76.55 %, ROC AUC 0.923, **RAM 0.30 KB / Flash ≈276 KB /
-0.05 ms** per inference on the Cortex-M33. It classifies **per sample** (3
-floats: `ax ay az` in g → class index + probabilities); the firmware runs it on
-every sample of a ~1 s window and majority-votes for a stable `vib.state`
-(`balanced`/`idle` → healthy, `unbalanced`/`both` → fault). Known weakness:
-`both` overlaps `balanced` (recall 0.44) — expected physically, and mapped to
-`fault` either way. Its only external deps are `memcpy`/`memset`, so it links
-into Zephyr with no extra glue. **It is hard-float** — `connect.conf` sets
-`CONFIG_FPU=y` to match.
+A **4-class Random Forest** (`idle` / `balanced` / `unbalanced` / `both`),
+trained in eIQ Time Series Studio on this demo's own motor-driven captures:
+3 224 one-second windows from two boards (see [`../training/`](../training/)).
+
+| | |
+|---|---|
+| Input | three numbers per window: `level`, `kurtosis`, `median_ratio` ([what they are](../TRAINING.md#2-capture-training-data)) |
+| Output | the class index and one probability per class |
+| Validation (20 % of the windows) | balanced accuracy 99.84 %: 645 of 646 windows correct, the other an `unbalanced` window read as `both` |
+| Time Series Studio's estimate | 0.13 KB of RAM, 6.09 KB of flash, 0.01 ms per inference |
+| The generated library (`metadata.json`) | 9.6 KB of code and 112 bytes of RAM |
+
+The firmware asks it for one decision per window and maps the class to
+`vib.state`: `idle`/`balanced` → healthy, `unbalanced`/`both` → fault.
+
+The validation windows overlap the training windows in time, so the validation
+figure is an upper bound. On hardware, on one of the two boards the training
+data came from, a run that cycled through all four motor states for 18 minutes
+got the healthy/fault verdict right in 1 060 of 1 062 windows; each of the two
+misses was a single window with a spike in it.
+
+Its only external dependencies are `memcpy`/`memset`, so it links into Zephyr
+with no extra glue. **It is hard-float** — `connect.conf` sets `CONFIG_FPU=y`
+to match.
 
 ## Regenerating (train your own)
 
 1. Capture labeled data (Phase 1) and convert it with `tools/tss_convert.py`.
-2. In TSS: import the per-class files, train an **n-Class Classification** model.
+2. In TSS: create an **n-Class Classification** project with 4 classes and
+   **3 channels**, import the per-class files, and train.
 3. **Deployment** → Type **Library (.a)**, CPU **cortex-m33**, Toolchain **GCC**,
-   accelerators **off** (a CML/RForest model does not use the Neutron NPU),
+   accelerators **off** (a CML model does not use the Neutron NPU),
    `-float-abi` **hard**, `-fshort-enums` **on**, `-fshort-wchar` **off** →
    **Generate**, and unzip the package over this folder.
+
+The firmware gives the model three numbers per window, so it only accepts a
+package trained on three-column rows; with any other package it logs
+`eIQ TSS model takes <n> inputs, not the 3 window features` and uses the RMS
+heuristic.
 
 The full walkthrough with screenshots is in [`../TRAINING.md`](../TRAINING.md).

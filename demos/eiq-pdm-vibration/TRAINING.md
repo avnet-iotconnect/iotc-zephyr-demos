@@ -37,7 +37,7 @@ Commands in this guide are run from the workspace root, the folder that contains
 
 *Optional: the dataset behind the shipped model is in [`training/`](training/).*
 
-The default build of this demo is the **capture** firmware. It is network-free: it cycles the Click's motors through four labeled states (idle, balanced, unbalanced, both, 4 seconds each) and streams the accelerometer readings as CSV at about 100 Hz. Because the firmware knows which motor it is driving, every sample is labeled automatically.
+The default build of this demo is the **capture** firmware. It is network-free: it cycles the Click's motors through four labeled states (idle, balanced, unbalanced, both, 4 seconds each) and streams the accelerometer readings as CSV at about 70 samples per second. Because the firmware knows which motor it is driving, every sample is labeled automatically.
 
 1. Build and flash the capture firmware:
 
@@ -62,7 +62,23 @@ The default build of this demo is the **capture** firmware. It is network-free: 
    python iotc-zephyr-demos/demos/eiq-pdm-vibration/tools/tss_convert.py capture.log
    ```
 
-   The tool writes `tss/idle.csv`, `tss/balanced.csv`, `tss/unbalanced.csv`, and `tss/both.csv` next to the log. Each file is space-delimited with three columns: `ax ay az`.
+   The tool writes `tss/idle.csv`, `tss/balanced.csv`, `tss/unbalanced.csv`, and `tss/both.csv` next to the log. It does not pass the raw samples on: it cuts each motor state into 1-second windows and writes one row per window, with three space-delimited columns:
+
+   ```
+   level kurtosis median_ratio
+   ```
+
+   | Column | What it measures | Typical values |
+   |---|---|---|
+   | `level` | How strong the vibration is: the RMS over all three axes, in g, capped at 0.2 g | About 0.02 with the motors off; 0.2 (the cap) with a motor running |
+   | `kurtosis` | How spiky the vibration is | About 1.7 for the smooth balanced motor, 3 for sensor noise with the motors off, 8 for the pulsed unbalanced motor, and 5 when both run |
+   | `median_ratio` | How continuous the vibration is: the median of the absolute readings divided by their RMS | About 0.9 for the balanced motor, 0.3 for the unbalanced motor, and 0.6 when both run |
+
+   All three are measured about the mean of the window, which removes gravity, so the model does not depend on the angle the board is resting at. The kurtosis and the median ratio are worked out per axis and averaged with each axis weighted by its vibration energy. Neither of them changes when the vibration gets stronger or weaker, and the level is capped. That is deliberate: how hard a running motor shakes the board differs from one board to the next and rises as the motor warms up, so the level of a running motor is not something the model should lean on.
+
+   The connected firmware computes the same three numbers for every window it classifies.
+
+   To train on more than one capture, list the logs and end with the output folder: `tss_convert.py first.log second.log tss`. Captures from more than one board, and from cold and warmed-up motors, show the model more of the variation it will meet.
 
 > [!NOTE]
 > The device does not connect to /IOTCONNECT while the capture firmware is flashed. It reconnects after [Step 4](#4-build-and-flash-the-connected-firmware).
@@ -76,22 +92,28 @@ The default build of this demo is the **capture** firmware. It is network-free: 
 
 *Optional: a pretrained model is in [`model/`](model/).*
 
-1. **Projects → New**: MCU **MCXN947**, task **n-Class Classification**, 4 classes, sensor IMU, **3 channels**.
-2. **Dataset → Import**: one file per class, from Step 2 or from [`training/tss/`](training/tss/). Set **delimiter = Space**, **channels = 3**, a sample rate of about 100 Hz, and one class label per file.
+1. **Projects → New**: target **FRDM-MCXN947**, task **n-Class Classification**, 4 classes, sensor type **IMU**, **3 channels**.
+2. **Dataset → Import**: one file per class, from Step 2 or from [`training/tss/`](training/tss/). Set **delimiter = Space**, **channels = 3**, and one class label per file. Each row is one window, not one sample, and the tool writes a row every 200 ms, so enter 5 Hz where a sample rate is asked for. The three channels can be given the aliases `level`, `kurtosis`, and `median_ratio`.
+
+   ![Importing a class file: space delimiter, three columns](docs/images/training-import.png)
 
    The firmware expects the classes in the order `idle`, `balanced`, `unbalanced`, `both` (class index 0 to 3). Add the classes in that order.
 
-3. **Training**: model type **CML**, train/validation **0.8**, then **Start**. The autoML explores tree models and ranks them:
+   ![The dataset after import: four classes of about equal size](docs/images/training-dataset.png)
 
-   ![Training in progress: autoML exploring models](docs/images/training2.jpg)
+3. **Training**: model type **CML**, train/validation **8:2**, then **Start**:
 
-   When it completes, the best model is selected. For the shipped model this was a **Random Forest** with a balanced accuracy of 76.6 %, 0.30 KB of RAM, 276 KB of flash, and 0.05 ms per inference:
+   <img src="docs/images/training-config.png" alt="Training settings: CML, train/validation ratio 8:2" width="640"/>
 
-   ![Training complete: benchmark](docs/images/training-finished1.jpg)
+   The autoML explores tree models and ranks them. When it completes, the best model is selected. For the shipped model this was a **Random Forest** with a balanced accuracy of 99.84 % on the validation windows, an estimated 0.13 KB of RAM and 6.09 KB of flash, and 0.01 ms per inference:
 
-   Check the confusion matrix and the per-class metrics. `idle`, `balanced`, and `unbalanced` separate cleanly. `both` overlaps `balanced`, which is physically expected because it runs the balanced motor too, and it maps to `fault` either way:
+   ![Training complete: benchmark](docs/images/training-finished1.png)
 
-   ![Validation results and confusion matrix](docs/images/training-finished2.jpg)
+   Check the confusion matrix and the per-class metrics. What matters is that no window crosses between the healthy classes (`idle`, `balanced`) and the fault classes (`unbalanced`, `both`). A window swapped between `unbalanced` and `both` is harmless, because both map to `fault`; the shipped model has one such window out of 646:
+
+   ![Validation results and confusion matrix](docs/images/training-finished2.png)
+
+   The validation windows overlap the training windows in time, so treat the validation figure as an upper bound and judge the model on the board ([Step 5](#5-verify-the-model-on-the-device)).
 
 4. **Deployment → Generation**. These settings must match the Zephyr build:
 
@@ -105,7 +127,6 @@ The default build of this demo is the **capture** firmware. It is network-free: 
    | `-fshort-wchar` | unchecked |
    | `-fshort-enums` | **checked** |
 
-   ![Deployment: generation settings](docs/images/deployment1.jpg)
    ![Deployment: toolchain and compilation flags](docs/images/deployment2.jpg)
 
 5. Click **Generate**, then unzip the package into [`model/`](model/), replacing the pretrained files (`libtss.a`, `TimeSeries.h`, `algorithm.dat`, `metadata.json`). The build picks the model up automatically.
@@ -147,7 +168,7 @@ Look for this line in the CMake output:
 eiq-pdm-vibration: linking eIQ TSS model from .../model
 ```
 
-It confirms that the trained classifier is linked in (flash usage is about 35 %). When no model is present in `model/`, the firmware falls back to an RMS-threshold heuristic instead.
+It confirms that the trained classifier is linked in (flash usage is about 16 %). When no model is present in `model/`, the firmware falls back to an RMS-threshold heuristic instead.
 
 > [!NOTE]
 > The two variables stay set for the rest of the shell session. Open a new shell before building the capture firmware again, otherwise the connected configuration is applied to it.
@@ -161,7 +182,7 @@ The board boots, loads its stored identity, and reconnects to /IOTCONNECT. If it
 1. Confirm on the console that the model loaded:
 
    ```
-   <inf> eiq_pdm: eIQ TSS model ready: 4-class classifier (per-sample)
+   <inf> eiq_pdm: eIQ TSS model ready: 4-class classifier (per-window)
    ```
 
 2. Confirm in the telemetry that `vib.source` is `eiq-model`. A value of `rms-heuristic` means the firmware is running the fallback classifier.
@@ -170,6 +191,7 @@ The board boots, loads its stored identity, and reconnects to /IOTCONNECT. If it
 | Symptom | Meaning | Resolution |
 |---|---|---|
 | `eIQ TSS model init failed; falling back to RMS heuristic` | The model library is missing or incompatible | Check that `model/libtss.a` and `model/TimeSeries.h` come from the same generated package, then rebuild |
+| `eIQ TSS model takes <n> inputs, not the 3 window features` | The model was trained on rows with a different number of columns | Convert the capture with `tools/tss_convert.py`, create the project with 3 channels, and train again ([Step 2](#2-capture-training-data) and [Step 3](#3-train-in-eiq-time-series-studio)) |
 | Link error `uses VFP register arguments` | The model and the firmware disagree on the float ABI | Generate with `-float-abi` checked (hard), and keep `CONFIG_FPU=y` in `connect.conf` |
 | `vib.model_class` names the wrong state consistently | The model's class order differs from the firmware's | Check `data_info.label` in `metadata.json` ([Step 3](#3-train-in-eiq-time-series-studio)) |
 
@@ -194,7 +216,7 @@ git -C iotc-zephyr-demos restore demos/eiq-pdm-vibration/model
 | [`src/main.c`](src/main.c) | Capture and connected firmware (one source, two build modes) |
 | [`connect.conf`](connect.conf), [`connect.overlay`](connect.overlay) | The /IOTCONNECT stack and Ethernet, layered on for the connected build |
 | [`model/`](model/) | Pretrained eIQ model (NXP license) and the drop-in slot for your own |
-| [`training/`](training/) | Raw capture, per-class Time Series Studio files, and the training report |
+| [`training/`](training/) | Raw captures and the per-class Time Series Studio files made from them |
 | [`tools/tss_convert.py`](tools/tss_convert.py) | Capture log to Time Series Studio import files |
-| [`docs/images/`](docs/images/) | The Time Series Studio screenshots used above |
+| [`docs/images/`](docs/images/) | The screenshots used in these guides |
 | [`../../templates/eiq-pdm-vibration-template.json`](../../templates/eiq-pdm-vibration-template.json) | /IOTCONNECT device template |

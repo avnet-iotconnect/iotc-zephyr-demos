@@ -16,10 +16,10 @@ if(CONFIG_IOTCONNECT)
   target_include_directories(app PRIVATE ${IOTC_SDK_SAMPLES_DIR}/quickstart/src)
 endif()
 
-# Optional eIQ Time Series Studio model. Drop the TSS-generated deployment
-# package (libtss.a + TimeSeries.h) into ./model/ and it links into the connect
-# build, replacing the RMS heuristic with the trained per-sample classifier.
-# The library is NXP-proprietary (git-ignored); see model/README.md to generate.
+# eIQ Time Series Studio model. The TSS-generated deployment package in ./model/
+# (libtss.a + TimeSeries.h) links into the connect build, replacing the RMS
+# heuristic with the trained classifier. A pretrained package is committed; see
+# model/README.md for its license (NXP) and for generating your own.
 set(EIQ_MODEL_DIR ${CMAKE_CURRENT_SOURCE_DIR}/model)
 if(CONFIG_IOTCONNECT AND EXISTS ${EIQ_MODEL_DIR}/libtss.a
                      AND EXISTS ${EIQ_MODEL_DIR}/TimeSeries.h)

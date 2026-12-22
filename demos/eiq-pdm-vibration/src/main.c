@@ -12,9 +12,10 @@
  *    training. (Phase 1.)
  *
  *  - CONNECT (CONFIG_IOTCONNECT=y, via -DEXTRA_CONF_FILE=connect.conf): connect
- *    to /IOTCONNECT, window the accelerometer, classify the machine state
- *    (RMS-threshold heuristic today; drop in the eIQ Neutron-NPU model later),
- *    and publish vib.* telemetry (+ the sys device-vitals sidecar). C2D commands
+ *    to /IOTCONNECT, window the accelerometer, classify the machine state of
+ *    each window (the eIQ Time Series Studio model in ./model when one is
+ *    present, an RMS-threshold heuristic otherwise), and publish vib.*
+ *    telemetry (+ the sys device-vitals sidecar). C2D commands
  *    drive the motors -- inject-fault / inject-healthy / motor-stop -- so a fault
  *    can be injected from the cloud and watched being detected. (Phase 2.)
  */
@@ -173,16 +174,64 @@ static void print_guide(const char *reason)
 	printk("========================================================\n\n");
 }
 
+#define WINDOW_MS 1000   /* one classification window; see tools/tss_convert.py */
+/* The sample loop sleeps SAMPLE_MS per pass, so a window cannot hold more. */
+#define WINDOW_SAMPLES (WINDOW_MS / SAMPLE_MS + 4)
+#define SETTLE_MS 300    /* after a motor change, before a window may start */
+#define LEVEL_CAP_G 0.2  /* see struct vib_features; as in tools/tss_convert.py */
+#define VAR_FLOOR 1e-12  /* below this variance (g^2) an axis counts as not moving */
+
+/* What the model classifies: three numbers that describe the vibration in one
+ * window. All are taken about the window mean, which removes gravity, so they
+ * do not depend on the angle the board rests at. tools/tss_convert.py builds
+ * the training rows with the same arithmetic and the same window length.
+ *
+ *   level         how strong: the RMS over all three axes, in g, capped at
+ *                 LEVEL_CAP_G. Above the cap the motors are plainly running;
+ *                 how hard the board shakes beyond that differs from board to
+ *                 board and rises as the motors warm up, so it is kept away
+ *                 from the model.
+ *   kurtosis      how spiky: about 1.5 for a smooth sine, 3 for noise, higher
+ *                 for short bursts.
+ *   median_ratio  how continuous: the median absolute reading divided by the
+ *                 RMS; about 1 for a smooth sine, 0.7 for noise, near 0 when
+ *                 the vibration comes in short bursts.
+ *
+ * The last two are worked out per axis and averaged with each axis weighted by
+ * its vibration energy. Neither changes with the strength of the vibration. */
+struct vib_features {
+	double level;
+	double kurtosis;
+	double median_ratio;
+};
+#define N_FEATURES 3     /* one training row */
+
 static volatile enum vib_state demo_state = ST_IDLE; /* driven by C2D commands */
+static atomic_t motor_changed_at;    /* k_uptime_get_32() of the last motor command */
 static int publish_interval_sec = 2;
 static double thresh_fault = 0.35;   /* overall g-rms -> "fault"   */
 static double thresh_warn  = 0.12;   /* overall g-rms -> "warning" */
 
+static void set_motor_state(enum vib_state st)
+{
+	demo_state = st;
+	atomic_set(&motor_changed_at, (atomic_val_t)k_uptime_get_32());
+}
+
+/* The motors are driven from a timer, at the rate the capture firmware drives
+ * them from its sample loop. The vibration then matches the training data, and
+ * the unbalanced motor keeps its duty cycle between windows. */
+static void motor_tick(struct k_timer *timer)
+{
+	ARG_UNUSED(timer);
+	motors_apply(demo_state, k_uptime_get());
+}
+static K_TIMER_DEFINE(motor_timer, motor_tick, NULL);
+
 #if defined(HAVE_EIQ_MODEL)
 /* eIQ Time Series Studio model (drop-in from ./model/, see model/README.md).
- * It is a per-sample n-Class classifier: predict(ax,ay,az in g) -> class index
- * (idle/balanced/unbalanced/both) + probabilities. We run it on every sample of
- * the 1 s window and majority-vote for a stable state. */
+ * It is an n-Class classifier over the N_FEATURES numbers of one window:
+ * predict(in[]) -> class index (idle/balanced/unbalanced/both) + probabilities. */
 #include "TimeSeries.h"
 
 static const tss_cls_task_ops_t *g_cls;   /* NULL until init succeeds */
@@ -204,92 +253,137 @@ static const char *class_to_health(int cls)
 static void model_init(void)
 {
 	const tss_task_ops_t *ops = tss_get_task_ops();
+	const tss_algo_attribute_t *attr =
+		(ops != NULL && ops->algo_attribute != NULL) ? ops->algo_attribute()
+							     : NULL;
 
-	if (ops != NULL && ops->task == TASK_CLS &&
-	    ops->cls_ops.init() == TSS_SUCCESS) {
-		g_cls = &ops->cls_ops;
-		LOG_INF("eIQ TSS model ready: %d-class classifier (per-sample)",
-			ops->algo_attribute ? ops->algo_attribute()->target_num
-					    : ST_COUNT);
-	} else {
+	if (ops == NULL || ops->task != TASK_CLS ||
+	    ops->cls_ops.init() != TSS_SUCCESS) {
 		LOG_WRN("eIQ TSS model init failed; falling back to RMS heuristic");
+		return;
 	}
+	/* A model trained on a different set of inputs would be fed the wrong
+	 * data, so it is not used. */
+	if (attr != NULL && attr->data_len * attr->data_dim != N_FEATURES) {
+		LOG_WRN("eIQ TSS model takes %u inputs, not the %d window features; "
+			"falling back to RMS heuristic",
+			attr->data_len * attr->data_dim, N_FEATURES);
+		return;
+	}
+	g_cls = &ops->cls_ops;
+	LOG_INF("eIQ TSS model ready: %d-class classifier (per-window)",
+		attr != NULL ? attr->target_num : ST_COUNT);
+}
+
+/* Classify one window from its features. Returns the class index and sets
+ * *fault_prob = P(unbalanced) + P(both), or returns -1 (leaving *fault_prob
+ * alone) when no model is available. */
+static int model_classify(const struct vib_features *f, double *fault_prob)
+{
+	float in[N_FEATURES] = {
+		(float)f->level, (float)f->kurtosis, (float)f->median_ratio,
+	};
+	float prob[ST_COUNT] = {0};
+	int cls = -1;
+
+	if (g_cls == NULL || g_cls->predict(in, prob, &cls) != TSS_SUCCESS ||
+	    cls < 0 || cls >= ST_COUNT) {
+		return -1;
+	}
+	*fault_prob = (double)prob[ST_UNBALANCED] + (double)prob[ST_BOTH];
+	return cls;
 }
 #endif /* HAVE_EIQ_MODEL */
 
-/* Collect a ~1 s window of accelerometer while driving the current motor state.
- * Returns per-axis RMS of the AC component + overall vibration magnitude (g).
- * When an eIQ model is linked, also classifies every sample and returns the
- * majority-vote class (else *maj_class = -1) plus the mean fault probability. */
-static void vib_window(double rms[3], double *overall, int *maj_class,
-		       double *fault_prob)
+/* Median of v[0..n-1], n > 0. Sorts v in place (insertion sort: n is ~100). */
+static double median_of(float *v, int n)
 {
-	enum vib_state st = demo_state;
-	double sum[3] = {0}, sumsq[3] = {0};
-	int n = 0;
-	int64_t t0 = k_uptime_get();
-#if defined(HAVE_EIQ_MODEL)
-	int votes[ST_COUNT] = {0};
-	double fault_sum = 0.0;   /* per-sample P(unbalanced) + P(both) */
-	int cls_n = 0;
-#endif
+	for (int i = 1; i < n; i++) {
+		float x = v[i];
+		int j = i - 1;
 
-	while (k_uptime_get() - t0 < 1000) {
-		double g[3];
-
-		motors_apply(st, k_uptime_get());
-		if (read_accel(g)) {
-			for (int i = 0; i < 3; i++) {
-				sum[i] += g[i];
-				sumsq[i] += g[i] * g[i];
-			}
-			n++;
-#if defined(HAVE_EIQ_MODEL)
-			if (g_cls != NULL) {
-				float in[3] = { (float)g[0], (float)g[1],
-						(float)g[2] };
-				float prob[ST_COUNT] = {0};
-				int cls = -1;
-
-				if (g_cls->predict(in, prob, &cls) == TSS_SUCCESS &&
-				    cls >= 0 && cls < ST_COUNT) {
-					votes[cls]++;
-					fault_sum += (double)prob[ST_UNBALANCED] +
-						     (double)prob[ST_BOTH];
-					cls_n++;
-				}
-			}
-#endif
+		while (j >= 0 && v[j] > x) {
+			v[j + 1] = v[j];
+			j--;
 		}
-		k_msleep(SAMPLE_MS);
+		v[j + 1] = x;
 	}
+	return (n % 2) ? (double)v[n / 2]
+		       : ((double)v[n / 2 - 1] + (double)v[n / 2]) / 2;
+}
 
-	double var_sum = 0;
+/* Collect one window of accelerometer samples and reduce it to its features,
+ * plus the vibration level per axis and overall (g RMS) for the telemetry. */
+static void vib_window(struct vib_features *f, double rms[3], double *overall)
+{
+	static float win[WINDOW_SAMPLES][3];   /* main thread only */
+	static float dev[WINDOW_SAMPLES];
+	double sum[3];
+	atomic_val_t stamp;
+	int n;
+
+	/* Classify settled vibration only, as the training windows are: start
+	 * SETTLE_MS after the last motor change, and start again if the motors
+	 * change while the window is being collected. */
+	do {
+		while (k_uptime_get_32() - (uint32_t)atomic_get(&motor_changed_at) <
+		       SETTLE_MS) {
+			k_msleep(SAMPLE_MS);
+		}
+		stamp = atomic_get(&motor_changed_at);
+		sum[0] = sum[1] = sum[2] = 0;
+		n = 0;
+
+		int64_t t0 = k_uptime_get();
+
+		while (k_uptime_get() - t0 < WINDOW_MS && n < WINDOW_SAMPLES &&
+		       atomic_get(&motor_changed_at) == stamp) {
+			double g[3];
+
+			if (read_accel(g)) {
+				for (int i = 0; i < 3; i++) {
+					win[n][i] = (float)g[i];
+					sum[i] += g[i];
+				}
+				n++;
+			}
+			k_msleep(SAMPLE_MS);
+		}
+	} while (atomic_get(&motor_changed_at) != stamp);
+
+	double total = 0;               /* all axes: the telemetry level  */
+	double energy = 0;              /* the axes that are moving       */
+	double spiky = 0, steady = 0;   /* energy-weighted sums           */
 
 	for (int i = 0; i < 3; i++) {
 		double mean = n ? sum[i] / n : 0;
-		double var = n ? (sumsq[i] / n - mean * mean) : 0;
+		double m2 = 0, m4 = 0;   /* 2nd and 4th moments about the mean */
 
-		rms[i] = (var > 0) ? sqrt(var) : 0;
-		var_sum += (var > 0) ? var : 0;
-	}
-	*overall = sqrt(var_sum);
+		for (int k = 0; k < n; k++) {
+			double d = (double)win[k][i] - mean;
 
-	*maj_class = -1;
-	*fault_prob = 0.0;
-#if defined(HAVE_EIQ_MODEL)
-	if (g_cls != NULL && cls_n > 0) {
-		int best = 0;
-
-		for (int i = 1; i < ST_COUNT; i++) {
-			if (votes[i] > votes[best]) {
-				best = i;
-			}
+			m2 += d * d;
+			m4 += d * d * d * d;
+			dev[k] = (float)fabs(d);
 		}
-		*maj_class = best;
-		*fault_prob = fault_sum / cls_n;
+		m2 = n ? m2 / n : 0;
+		m4 = n ? m4 / n : 0;
+		rms[i] = sqrt(m2);
+		total += m2;
+		if (m2 > VAR_FLOOR) {
+			energy += m2;
+			spiky += m4 / m2;                        /* m2 * kurtosis   */
+			steady += rms[i] * median_of(dev, n);    /* m2 * median/rms */
+		}
 	}
-#endif
+	*overall = sqrt(total);
+	if (energy > VAR_FLOOR) {
+		f->level = MIN(sqrt(energy), LEVEL_CAP_G);
+		f->kurtosis = spiky / energy;
+		f->median_ratio = steady / energy;
+	} else {
+		f->level = f->kurtosis = f->median_ratio = 0;
+	}
 }
 
 static const char *classify(double overall, double *score)
@@ -308,19 +402,19 @@ static const char *classify(double overall, double *score)
 
 static void publish_vib(void)
 {
-	double rms[3], overall, score;
-	int maj_class;
-	double fault_prob;
+	struct vib_features f;
+	double rms[3], overall, score = 0.0;
+	int model_class = -1;
 
-	vib_window(rms, &overall, &maj_class, &fault_prob);
+	vib_window(&f, rms, &overall);
 
 	const char *st;
 	const char *source;
 
 #if defined(HAVE_EIQ_MODEL)
-	if (maj_class >= 0) {
-		st = class_to_health(maj_class);   /* trained eIQ classifier  */
-		score = fault_prob;
+	model_class = model_classify(&f, &score);
+	if (model_class >= 0) {
+		st = class_to_health(model_class);   /* trained eIQ classifier  */
 		source = "eiq-model";
 	} else
 #endif
@@ -342,9 +436,9 @@ static void publish_vib(void)
 	iotcl_telemetry_set_number(msg, "vib.rms_z", rms[2]);
 	iotcl_telemetry_set_string(msg, "vib.motor", state_name[demo_state]);
 	iotcl_telemetry_set_string(msg, "vib.source", source);
-	if (maj_class >= 0) {
+	if (model_class >= 0) {
 		iotcl_telemetry_set_string(msg, "vib.model_class",
-					   state_name[maj_class]);
+					   state_name[model_class]);
 	}
 #if defined(CONFIG_IOTCONNECT_DEVICE_VITALS)
 	iotc_vitals_append(msg);
@@ -382,17 +476,17 @@ static void on_command(IotclC2dEventData data)
 	LOG_INF("C2D command: %s", cmd ? cmd : "(null)");
 	if (cmd != NULL) {
 		if (ci_contains(cmd, "fault")) {          /* inject-fault */
-			demo_state = ST_UNBALANCED;
+			set_motor_state(ST_UNBALANCED);
 			status = IOTCL_C2D_EVT_CMD_SUCCESS_WITH_ACK;
 		} else if (ci_contains(cmd, "healthy")) { /* inject-healthy */
-			demo_state = ST_BALANCED;
+			set_motor_state(ST_BALANCED);
 			status = IOTCL_C2D_EVT_CMD_SUCCESS_WITH_ACK;
 		} else if (ci_contains(cmd, "both")) {
-			demo_state = ST_BOTH;
+			set_motor_state(ST_BOTH);
 			status = IOTCL_C2D_EVT_CMD_SUCCESS_WITH_ACK;
 		} else if (ci_contains(cmd, "stop") || ci_contains(cmd, "idle") ||
 			   ci_contains(cmd, "off")) {
-			demo_state = ST_IDLE;
+			set_motor_state(ST_IDLE);
 			status = IOTCL_C2D_EVT_CMD_SUCCESS_WITH_ACK;
 		} else if (ci_contains(cmd, "threshold")) {
 			double v = atof(strpbrk(cmd, "0123456789") ?: "");
@@ -470,6 +564,7 @@ int main(void)
 	if (hw_init()) {
 		return 0;
 	}
+	k_timer_start(&motor_timer, K_NO_WAIT, K_MSEC(SAMPLE_MS));
 #if defined(HAVE_EIQ_MODEL)
 	model_init();
 #endif

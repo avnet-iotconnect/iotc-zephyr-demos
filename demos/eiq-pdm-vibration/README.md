@@ -5,9 +5,9 @@
 
 On-device **predictive maintenance** for rotating machines: a MIKROE **ML Vibro
 Sens Click** (NXP **FXLS8974CF** 3-axis accelerometer + two onboard motors)
-measures vibration, an **eIQ Time Series Studio** model (Random Forest, 0.30 KB
-RAM / 0.05 ms on the Cortex-M33) classifies the machine state, and the verdict
-streams to **/IOTCONNECT** — where cloud commands inject the faults. This is
+measures vibration, an **eIQ Time Series Studio** model running on the
+Cortex-M33 classifies the machine state once per second-long window, and the
+verdict streams to **/IOTCONNECT** — where cloud commands inject the faults. This is
 NXP's reference vibration-anomaly setup (eIQ TSS + the Smart Fan /
 portable-anomaly-detect demos).
 
@@ -18,7 +18,7 @@ portable-anomaly-detect demos).
 
 > **Start here → [QUICKSTART.md](QUICKSTART.md)** — the full walkthrough with
 > screenshots, from a prebuilt image. A **pretrained model ships in
-> [`model/`](model/)** and the dataset + training report in
+> [`model/`](model/)** and the dataset behind it in
 > [`training/`](training/), so you can run the whole demo without training
 > anything. To capture data and train your own model, continue with
 > **[TRAINING.md](TRAINING.md)**.
@@ -54,8 +54,8 @@ west flash -d build/eiq_vib      # onboard MCU-Link (LinkServer)
 ```
 
 The firmware cycles the motors through labeled states (4 s each) and streams CSV
-at ~100 Hz on the MCU-Link VCom @115200, with the **state column auto-labeling
-the data** for eIQ Time Series Studio:
+at about 70 samples per second on the MCU-Link VCom @115200, with the **state
+column auto-labeling the data** for eIQ Time Series Studio:
 
 ```
 VIB,t_ms,state,ax_g,ay_g,az_g
@@ -65,15 +65,14 @@ VIB,8003,unbalanced,-0.310,0.092,1.560
 ```
 
 `state` ∈ `idle` / `balanced` (healthy) / `unbalanced` (fault) / `both`. **Log the
-console to a file**, then in eIQ Time Series Studio import it, use the `state`
-column as the label, autoML a model, and export a deployment library — no manual
-labeling. HW-verified per-state separation on the FRDM-MCXN947 (g-rms of the AC
-component): idle ≈ 0.04, balanced ≈ 0.22, unbalanced ≈ 0.50 — cleanly distinct.
+console to a file**, convert it with the bundled tool (below), then in eIQ Time
+Series Studio import the per-class files, autoML a model, and export a deployment
+library — no manual labeling.
 
-> **Sample rate:** ~100 Hz over the 115200 console captures vibration content up
-> to ~50 Hz (fine for these motors / typical RPM bands). For higher-frequency
-> content, raise the console baud, or use the FXLS8974 FIFO + on-device windowing
-> (a Phase-2 refinement).
+> **Sample rate:** about 70 samples per second; printing every sample on the
+> 115200 console is the limit. The classifier works from statistics of the
+> samples in each window (how strong, how spiky, how continuous), not from their
+> spectrum, so it does not need a faster stream.
 
 ### Import into eIQ Time Series Studio
 
@@ -83,15 +82,22 @@ with the bundled tool:
 
 ```sh
 python tools/tss_convert.py C:/eiq-data/session.log
-# -> C:/eiq-data/tss/{idle,balanced,unbalanced,both}.csv  (space-delimited "ax ay az")
+# -> C:/eiq-data/tss/{idle,balanced,unbalanced,both}.csv
+#    one row per 1 s window: "level kurtosis median_ratio"
 ```
 
-Then in TSS import each file with **delimiter = Space**, **channels = 3**, set the
-sample rate (~100 Hz) and the class per file (`balanced` = healthy, `unbalanced` =
-fault). The firmware sets the FXLS8974 to **400 Hz** (the Zephyr driver defaults
-to 6.25 Hz, and the ODR can only change in standby — otherwise every reading
-repeats ~16× under the 100 Hz poll and the model is useless). Sanity check: your
-capture should show the values changing on nearly every line.
+Then in TSS import each file with **delimiter = Space**, **channels = 3**, and set
+the class per file (`balanced` = healthy, `unbalanced` = fault). Each row
+describes the vibration in one window: how strong it is (`level`, the RMS in g,
+capped at 0.2 g), how spiky (`kurtosis`), and how continuous (`median_ratio`,
+the median absolute reading over the RMS). All three are measured about the
+window mean, so gravity, and with it the angle the board rests at, drops out.
+The last two do not change with the strength of the vibration, and the level is
+capped, because how hard a running motor shakes the board differs between boards
+and rises as the motor warms up. The firmware sets the FXLS8974 to **400 Hz** (the
+Zephyr driver defaults to 6.25 Hz, and the ODR can only change in standby —
+otherwise every reading repeats many times over and the data is useless). Sanity
+check: your capture should show the values changing on nearly every line.
 
 ## Phase 2 — connect to /IOTCONNECT (build)
 
@@ -114,12 +120,13 @@ west flash -d build/eiq_vib_connect
 No credentials are compiled in — the device **provisions itself at the serial
 prompt** (`iotcprov provision <duid>` → register the printed cert → `iotc
 config` → reboot; see [QUICKSTART.md §7–10](QUICKSTART.md#7-generate-the-device-identity)). Once connected it
-publishes every ~2 s:
+publishes about every 3 s (a 1 s window, then the reporting interval):
 
 ```json
-{ "vib": { "state": "fault", "anomaly_score": 0.86, "rms_g": 0.50,
-           "rms_x": 0.19, "rms_y": 0.09, "rms_z": 0.45, "motor": "unbalanced" },
-  "sys": { "cpu_pct": 3.1, "freq_mhz": 150, "heap_used": ..., "uptime_s": ... } }
+{ "vib": { "state": "fault", "anomaly_score": 1.0, "rms_g": 0.51,
+           "rms_x": 0.36, "rms_y": 0.08, "rms_z": 0.35, "motor": "unbalanced",
+           "source": "eiq-model", "model_class": "unbalanced" },
+  "sys": { "cpu_pct": 0.5, "freq_mhz": 150, "heap_used": ..., "uptime_s": ... } }
 ```
 
 ### Cloud-driven fault injection (the demo)
@@ -133,7 +140,7 @@ dashboard** and watch them get detected. Commands (device template:
 | `inject-fault` | spin the **unbalanced** motor → `vib.state` goes `fault`, score spikes |
 | `inject-healthy` | spin the **balanced** motor → back to `healthy` |
 | `run-both` / `motor-stop` | both motors / idle |
-| `set-threshold <g>` | fault threshold on `vib.rms_g` |
+| `set-threshold <g>` | fault threshold on `vib.rms_g`, used by the RMS fallback only |
 | `set-interval <s>` | reporting cadence |
 | `reboot` | restart |
 
@@ -141,16 +148,24 @@ dashboard** and watch them get detected. Commands (device template:
 
 A pretrained eIQ Time Series Studio package ships in [`model/`](model/) (NXP
 license — see `model/LICENSE.txt`), and the connect build links whatever package
-is in that folder automatically (see [`model/README.md`](model/README.md)):
-the firmware runs the trained **per-sample classifier** on every sample of the
-1 s window and **majority-votes** for a stable `vib.state` (`balanced`→healthy,
-`unbalanced`/`both`→fault), publishing the raw detected class as `vib.model_class`
-and `vib.source = eiq-model`. The model is hard-float, so the connect build sets
-`CONFIG_FPU=y` (the MCXN947 FPU) — this is baked into `connect.conf`.
+is in that folder automatically (see [`model/README.md`](model/README.md)).
+The firmware collects a 1 s window of accelerometer samples, reduces it to the
+same three numbers the training rows hold (`level`, `kurtosis`, `median_ratio`),
+and asks the model for one decision per window. `vib.state` follows the class
+(`idle`/`balanced` → healthy, `unbalanced`/`both` → fault), the class itself is
+published as `vib.model_class`, the model's fault probability as
+`vib.anomaly_score`, and `vib.source = eiq-model`. After a motor command the
+firmware waits 300 ms for the motors to settle before it starts a window, and
+starts the window again if the motors change while it is being collected, so
+every decision is made on settled vibration. The model is hard-float, so the
+connect build sets `CONFIG_FPU=y` (the MCXN947 FPU) — this is baked into
+`connect.conf`.
 
-With no model present, it falls back to an **RMS-threshold heuristic** (idle 0.04
-/ balanced 0.22 / unbalanced 0.50 g-rms are cleanly separable) and reports
-`vib.source = rms-heuristic` — same `vib.*` telemetry either way.
+With no model present, it falls back to an **RMS-threshold heuristic** (`fault`
+at 0.35 g overall, `warning` at 0.12 g) and reports
+`vib.source = rms-heuristic` — same `vib.*` telemetry either way. The level of
+a running motor differs between boards, so the fallback's threshold may need
+adjusting with `set-threshold` for the board in use.
 
 > **Note on eIQ TSS:** Time Series Studio is a desktop autoML tool. The
 > generated library is plain C — its only external symbols are `memcpy`/`memset`
@@ -162,7 +177,8 @@ With no model present, it falls back to an **RMS-threshold heuristic** (idle 0.0
 
 A ready-made IOTCONNECT dashboard ships with the demo — gauges for anomaly
 score / vibration RMS / CPU / heap, a per-axis RMS live chart, one-click
-motor controls with their ack history, and a machine-state view:
+motor controls with their ack history, and a machine-state view that follows
+the class the model detected:
 
 ![MCXN947 Vibro PdM dashboard](docs/images/dashboard.png)
 
